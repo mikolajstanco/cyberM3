@@ -1,11 +1,10 @@
 # Zależności produkcyjne – wszystkie wersje przypięte (także zależności przechodnie),
 # aby skaner SCA (Trivy) oceniał dokładnie to, co trafia do obrazu.
-blinker==1.9.0
-click==8.5.1
-flask==3.1.3
-gunicorn==27.0.1
-itsdangerous==2.2.0
-jinja2==3.1.6
-markupsafe==3.0.4
+click==8.1.3
+flask==2.2.2
+gunicorn==21.2.0
+itsdangerous==2.1.2
+jinja2==3.1.2
+markupsafe==2.1.3
 packaging==26.4
-werkzeug==3.1.9
+werkzeug==2.2.2
