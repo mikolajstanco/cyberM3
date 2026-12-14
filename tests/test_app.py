@@ -29,10 +29,11 @@ def test_index_links(client):
     assert "/tools/ping" in html
 
 
-def test_search_finds_product(client):
-    html = client.get("/search", query_string={"q": "FIDO2"}).get_data(as_text=True)
-    assert "Klucz sprzętowy FIDO2" in html
-    assert "Monitor" not in html
+def test_search_finds_device(client):
+    html = client.get("/search", query_string={"q": "NAS"}).get_data(as_text=True)
+    assert "Serwer plików NAS" in html
+    assert "/tools/ping?host=192.0.2.20" in html
+    assert "Router" not in html
 
 
 def test_search_empty_query_lists_all(client):

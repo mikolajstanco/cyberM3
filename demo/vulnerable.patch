@@ -24,10 +24,10 @@ index cb6aaf3..a52d2b0 100644
 -    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"
  CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "--preload", "--access-logfile", "-", "app.main:app"]
 diff --git a/app/main.py b/app/main.py
-index c60768d..caf4e1e 100644
+index 2bb4e4b..1e98d58 100644
 --- a/app/main.py
 +++ b/app/main.py
-@@ -7,22 +7,17 @@ repozytorium można pokazać, jak pipeline wykrywa problem i blokuje zmianę.
+@@ -10,22 +10,17 @@ repozytorium można pokazać, jak pipeline wykrywa problem i blokuje zmianę.
  
  from __future__ import annotations
  
@@ -50,9 +50,9 @@ index c60768d..caf4e1e 100644
 -PING_BIN = shutil.which("ping")
 -MAX_QUERY_LEN = 100
  
- PRODUCTS = [
-     ("Klawiatura mechaniczna", 349.00),
-@@ -34,23 +29,7 @@ PRODUCTS = [
+ # Adresy z puli dokumentacyjnej 192.0.2.0/24 (RFC 5737): nie należą do żadnych
+ # prawdziwych urządzeń, więc ping z panelu (także podczas skanu DAST) nikogo nie dotyka.
+@@ -39,23 +34,7 @@ DEVICES = [
  ]
  
  app = Flask(__name__)
@@ -77,7 +77,7 @@ index c60768d..caf4e1e 100644
  
  
  def init_db(path: str = DB_PATH) -> None:
-@@ -79,13 +58,6 @@ def close_db(_exc: BaseException | None) -> None:
+@@ -84,13 +63,6 @@ def close_db(_exc: BaseException | None) -> None:
          db.close()
  
  
@@ -91,7 +91,7 @@ index c60768d..caf4e1e 100644
  @app.route("/")
  def index():
      return render_template("index.html")
-@@ -98,17 +70,19 @@ def health():
+@@ -103,17 +75,19 @@ def health():
  
  @app.route("/search")
  def search():
@@ -100,14 +100,14 @@ index c60768d..caf4e1e 100644
 -    rows = (
 -        get_db()
 -        .execute(
--            "SELECT name, price FROM products WHERE name LIKE ? ORDER BY name",
+-            "SELECT name, ip FROM devices WHERE name LIKE ? ORDER BY name",
 -            (f"%{q}%",),
 +    q = request.args.get("q", "")
 +    try:
 +        rows = (
 +            get_db()
 +            .execute(
-+                f"SELECT name, price FROM products WHERE name LIKE '%{q}%' ORDER BY name"
++                f"SELECT name, ip FROM devices WHERE name LIKE '%{q}%' ORDER BY name"
 +            )
 +            .fetchall()
          )
@@ -121,7 +121,7 @@ index c60768d..caf4e1e 100644
  
  
  @app.route("/tools/ping")
-@@ -117,26 +91,20 @@ def ping():
+@@ -122,26 +96,20 @@ def ping():
      if not host:
          return render_template("ping.html")
      try:
@@ -161,7 +161,7 @@ index c60768d..caf4e1e 100644
 -    app.run(host="127.0.0.1", port=8000)
 +    app.run(host="0.0.0.0", port=8000, debug=True)
 diff --git a/app/templates/search.html b/app/templates/search.html
-index 4467087..95ae9c3 100644
+index 2f113d0..005012b 100644
 --- a/app/templates/search.html
 +++ b/app/templates/search.html
 @@ -8,7 +8,7 @@
