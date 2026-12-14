@@ -4,7 +4,7 @@
 > *Opis projektu:* podłącz narzędzia SAST/DAST do demonstracyjnej aplikacji i procesu automatycznego budowania.
 > *Oczekiwany rezultat:* pipeline, raporty i pokaz reakcji na wykryty problem.
 
-Repozytorium zawiera:
+Repozytorium: https://github.com/mikolajstanco/cyberM3. Zawiera:
 
 - **aplikację demonstracyjną** (Flask + SQLite, „Sklep DevSecOps”) w wersji poprawionej
   oraz łatkę `demo/vulnerable.patch`, która przywraca wersję z typowymi podatnościami OWASP Top 10,

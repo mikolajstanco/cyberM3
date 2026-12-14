@@ -60,9 +60,9 @@ jobs:
         run: ./scripts/scan.sh sast
 
       - name: Wyniki Semgrep -> GitHub Code Scanning
-        if: always() && hashFiles('reports/semgrep.sarif') != ''
         # Code Scanning jest bezpłatny dla repozytoriów publicznych; w prywatnych
-        # wymaga GitHub Advanced Security, więc brak uprawnień nie psuje pipeline.
+        # wymaga GitHub Advanced Security, więc tam krok jest pomijany.
+        if: always() && hashFiles('reports/semgrep.sarif') != '' && !github.event.repository.private
         continue-on-error: true
         uses: github/codeql-action/upload-sarif@v4
         with:
@@ -70,7 +70,7 @@ jobs:
           category: semgrep
 
       - name: Wyniki Bandit -> GitHub Code Scanning
-        if: always() && hashFiles('reports/bandit.sarif') != ''
+        if: always() && hashFiles('reports/bandit.sarif') != '' && !github.event.repository.private
         continue-on-error: true
         uses: github/codeql-action/upload-sarif@v4
         with:
@@ -99,7 +99,7 @@ jobs:
         run: ./scripts/scan.sh sca
 
       - name: Wyniki Trivy -> GitHub Code Scanning
-        if: always() && hashFiles('reports/trivy.sarif') != ''
+        if: always() && hashFiles('reports/trivy.sarif') != '' && !github.event.repository.private
         continue-on-error: true
         uses: github/codeql-action/upload-sarif@v4
         with:
