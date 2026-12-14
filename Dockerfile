@@ -1,6 +1,6 @@
 # Obraz aplikacji demonstracyjnej. Ten sam obraz jest celem skanu DAST
 # i (na gałęzi main, po przejściu security gate) jest publikowany w GHCR.
-FROM python:3.12-slim
+FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
