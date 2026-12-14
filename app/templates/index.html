@@ -1,15 +1,16 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Witaj w Sklepie DevSecOps</h1>
-<p>To mała aplikacja, na której pipeline CI/CD uruchamia skanery SAST i DAST.</p>
+<h1>Panel administratora sieci</h1>
+<p>Wewnętrzny panel działu IT: inwentarz urządzeń i narzędzia diagnostyczne.
+To mała aplikacja, na której pipeline CI/CD uruchamia skanery SAST i DAST.</p>
 <ul class="cards">
   <li>
-    <h2><a href="{{ url_for('search') }}">Wyszukiwarka produktów</a></h2>
-    <p>Wyszukiwanie w bazie SQLite po nazwie produktu.</p>
+    <h2><a href="{{ url_for('search') }}">Wyszukiwarka urządzeń</a></h2>
+    <p>Wyszukiwanie urządzeń w inwentarzu (baza SQLite) po nazwie.</p>
   </li>
   <li>
     <h2><a href="{{ url_for('ping') }}">Diagnostyka sieci</a></h2>
-    <p>Sprawdzenie dostępności hosta poleceniem <code>ping</code>.</p>
+    <p>Sprawdzenie, czy urządzenie odpowiada, poleceniem <code>ping</code>.</p>
   </li>
 </ul>
 {% endblock %}

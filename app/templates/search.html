@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Wyszukiwarka – Sklep DevSecOps{% endblock %}
+{% block title %}Urządzenia – Panel administratora sieci{% endblock %}
 {% block content %}
-<h1>Wyszukiwarka produktów</h1>
+<h1>Wyszukiwarka urządzeń</h1>
 <form method="get" action="{{ url_for('search') }}">
-  <label for="q">Nazwa produktu</label>
+  <label for="q">Nazwa urządzenia</label>
   <input id="q" name="q" value="{{ q }}" maxlength="100">
   <button type="submit">Szukaj</button>
 </form>
@@ -14,12 +14,12 @@
 <pre class="error">{{ error }}</pre>
 {% endif %}
 <table>
-  <thead><tr><th>Produkt</th><th>Cena [zł]</th></tr></thead>
+  <thead><tr><th>Urządzenie</th><th>Adres IP</th><th>Diagnostyka</th></tr></thead>
   <tbody>
-  {% for name, price in rows %}
-    <tr><td>{{ name }}</td><td>{{ "%.2f"|format(price) }}</td></tr>
+  {% for name, ip in rows %}
+    <tr><td>{{ name }}</td><td><code>{{ ip }}</code></td><td><a href="{{ url_for('ping', host=ip) }}">ping</a></td></tr>
   {% else %}
-    <tr><td colspan="2">Brak wyników.</td></tr>
+    <tr><td colspan="3">Brak wyników.</td></tr>
   {% endfor %}
   </tbody>
 </table>
