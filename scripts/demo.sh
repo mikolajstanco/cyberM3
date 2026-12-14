@@ -23,6 +23,7 @@ is_applied() { git apply --reverse --check "$PATCH" >/dev/null 2>&1; }
 can_apply() { git apply --check "$PATCH" >/dev/null 2>&1; }
 in_repo() { [ "$(git rev-parse --show-toplevel 2>/dev/null)" = "$ROOT" ]; }
 patched_files() { git apply --numstat "$PATCH" | awk '{print $3}'; }
+repo_url() { git remote get-url origin 2>/dev/null | sed -E 's#^git@github\.com:#https://github.com/#; s#//[^@/]*@#//#; s#\.git$##'; }
 
 require_clean_tree() {
   if ! git diff --quiet || ! git diff --cached --quiet; then
@@ -52,10 +53,10 @@ inject() {
 
 Następne kroki pokazu:
   git push -u origin $BRANCH
-  gh pr create --base main --head $BRANCH --title "Nowa wersja wyszukiwarki" --body "Demo 16.1"
+  PR: $(repo_url)/compare/main...$BRANCH?expand=1  ->  Create pull request
 Pipeline powinien zakończyć się na czerwono (security gate: ZABLOKOWANO),
 a w PR pojawi się komentarz z listą wykrytych problemów.
-Poprawka: scripts/demo.sh fix && git push
+Poprawka (dopiero po czerwonym wyniku): scripts/demo.sh fix && git push
 EOF
   else
     git apply "$PATCH"
