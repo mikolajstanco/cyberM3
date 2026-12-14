@@ -1,0 +1,3 @@
+# Lista świadomie zaakceptowanych podatności (CVE/AVD) dla Trivy.
+# Każdy wpis musi mieć uzasadnienie i datę przeglądu, np.:
+# CVE-2099-0001  # brak poprawki u dostawcy, komponent nieosiągalny – przegląd 2027-01-31

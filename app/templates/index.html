@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Witaj w Sklepie DevSecOps</h1>
+<p>To mała aplikacja, na której pipeline CI/CD uruchamia skanery SAST i DAST.</p>
+<ul class="cards">
+  <li>
+    <h2><a href="{{ url_for('search') }}">Wyszukiwarka produktów</a></h2>
+    <p>Wyszukiwanie w bazie SQLite po nazwie produktu.</p>
+  </li>
+  <li>
+    <h2><a href="{{ url_for('ping') }}">Diagnostyka sieci</a></h2>
+    <p>Sprawdzenie dostępności hosta poleceniem <code>ping</code>.</p>
+  </li>
+</ul>
+{% endblock %}

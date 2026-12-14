@@ -1,0 +1,9 @@
+{
+  "_opis": "Progi security gate. fail_at: najniższa ważność, która blokuje pipeline (CRITICAL, HIGH, MEDIUM, LOW, INFO) lub null = tylko raportuj. required: brak raportu traktowany jako błąd (fail-closed).",
+  "tools": {
+    "semgrep": { "required": true, "fail_at": "MEDIUM" },
+    "bandit":  { "required": true, "fail_at": "MEDIUM", "min_confidence": "MEDIUM" },
+    "trivy":   { "required": true, "fail_at": "HIGH" },
+    "zap":     { "required": true, "fail_at": "HIGH" }
+  }
+}

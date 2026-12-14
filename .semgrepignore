@@ -1,0 +1,5 @@
+# Katalogi pomijane przez Semgrep (testy celowo zawierają ładunki ataków).
+tests/
+reports/
+demo/
+docs/

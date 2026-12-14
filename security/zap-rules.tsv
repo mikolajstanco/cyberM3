@@ -1,0 +1,4 @@
+# Konfiguracja reguł OWASP ZAP (format: ID<TAB>IGNORE|INFO|WARN|FAIL<TAB>opis).
+# Reguły nieujęte w pliku mają poziom WARN. O blokadzie pipeline decyduje security gate
+# (security/policy.json) na podstawie ryzyka alertu, a nie poziomu z tego pliku.
+# IGNORE wyłącza regułę – każdy wpis wymaga uzasadnienia (fałszywy alarm / zaakceptowane ryzyko).

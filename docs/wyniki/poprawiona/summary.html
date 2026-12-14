@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Security gate – raport zbiorczy</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:2rem auto;max-width:1100px;color:#1d2430;padding:0 1rem}
+h1{margin-bottom:.25rem}.meta{color:#5b6574;margin-top:0}
+.verdict{display:inline-block;padding:.4rem .9rem;border-radius:6px;font-weight:700;color:#fff}
+.pass{background:#1a7f37}.fail{background:#b42318}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.9rem}
+th,td{border-bottom:1px solid #d9dee5;padding:.4rem .5rem;text-align:left;vertical-align:top}
+th{background:#f3f5f8}td.n{text-align:right}code{font-size:.85em}
+.sev{font-weight:700;border-radius:4px;padding:.05rem .4rem;color:#fff;font-size:.8em}
+.CRITICAL{background:#6e2594}.HIGH{background:#b42318}.MEDIUM{background:#c4560c}.LOW{background:#a37f00}.INFO{background:#3d6ea8}
+.blk{color:#b42318;font-weight:700}
+</style></head><body>
+<h1>Security gate – raport zbiorczy</h1>
+<p class="meta">Wygenerowano 2026-12-14 12:27 </p>
+<p><span class="verdict pass">PRZEPUSZCZONO</span></p>
+<h2>Podsumowanie skanerów</h2>
+<div class="wrap"><table><tr><th>Narzędzie</th><th>Rodzaj</th><th>CRITICAL</th><th>HIGH</th><th>MEDIUM</th><th>LOW</th><th>INFO</th><th>Próg blokady</th><th>Wynik</th></tr><tr><td>Semgrep</td><td>SAST</td><td class=n>0</td><td class=n>0</td><td class=n>0</td><td class=n>0</td><td class=n>0</td><td>≥ MEDIUM</td><td>✅ OK</td></tr><tr><td>Bandit</td><td>SAST</td><td class=n>0</td><td class=n>0</td><td class=n>0</td><td class=n>0</td><td class=n>0</td><td>≥ MEDIUM</td><td>✅ OK</td></tr><tr><td>Trivy</td><td>SCA / IaC / sekrety</td><td class=n>0</td><td class=n>0</td><td class=n>0</td><td class=n>0</td><td class=n>0</td><td>≥ HIGH</td><td>✅ OK</td></tr><tr><td>OWASP ZAP</td><td>DAST</td><td class=n>0</td><td class=n>0</td><td class=n>0</td><td class=n>0</td><td class=n>3</td><td>≥ HIGH</td><td>✅ OK</td></tr></table></div>
+<h2>Ustalenia (3, w tym blokujących: 0)</h2>
+<div class="wrap"><table><tr><th>Ważność</th><th>Blokuje</th><th>Narzędzie</th><th>Reguła</th><th>Lokalizacja</th><th>Opis</th></tr><tr><td><span class='sev INFO'>INFO</span></td><td>nie</td><td>OWASP ZAP<br><small>DAST</small></td><td><code>10031</code></td><td><code>GET /search [q]</code></td><td>User Controllable HTML Element Attribute (Potential XSS)</td></tr><tr><td><span class='sev INFO'>INFO</span></td><td>nie</td><td>OWASP ZAP<br><small>DAST</small></td><td><code>10049</code></td><td><code>GET / (+4)</code></td><td>Non-Storable Content</td></tr><tr><td><span class='sev INFO'>INFO</span></td><td>nie</td><td>OWASP ZAP<br><small>DAST</small></td><td><code>10049</code></td><td><code>GET /static/style.css</code></td><td>Storable but Non-Cacheable Content</td></tr></table></div>
+</body></html>

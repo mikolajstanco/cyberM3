@@ -1,0 +1,222 @@
+# Pipeline DevSecOps dla aplikacji demonstracyjnej (projekt 16.1).
+#
+#   test ─────────────────────────────────────────────┐
+#   sast (Semgrep, Bandit) ──┐                        ├─> deploy (GHCR, tylko main)
+#   sca  (Trivy)  ───────────┼─> security-gate ───────┘
+#   dast (OWASP ZAP) ────────┘
+#
+# Skanery tylko zbierają raporty; o zatrzymaniu zmiany decyduje security-gate
+# według progów z security/policy.json. Reakcja na wykryty problem:
+#   - czerwony status checku -> blokada scalenia PR (reguła ochrony gałęzi main),
+#   - komentarz z listą problemów w PR + adnotacje w zakładce Security (SARIF),
+#   - pominięcie publikacji obrazu,
+#   - zgłoszenie (issue), jeśli problem trafił na gałąź main.
+name: DevSecOps – SAST, SCA i DAST
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devsecops-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Testy jednostkowe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Instalacja zależności
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Pytest (testy funkcjonalne i regresyjne testy bezpieczeństwa)
+        run: python -m pytest -v
+
+  sast:
+    name: SAST (Semgrep + Bandit)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Skan SAST
+        run: ./scripts/scan.sh sast
+
+      - name: Wyniki Semgrep -> GitHub Code Scanning
+        if: always() && hashFiles('reports/semgrep.sarif') != ''
+        # Code Scanning jest bezpłatny dla repozytoriów publicznych; w prywatnych
+        # wymaga GitHub Advanced Security, więc brak uprawnień nie psuje pipeline.
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: reports/semgrep.sarif
+          category: semgrep
+
+      - name: Wyniki Bandit -> GitHub Code Scanning
+        if: always() && hashFiles('reports/bandit.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: reports/bandit.sarif
+          category: bandit
+
+      - name: Archiwizacja raportów
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-sast
+          path: reports/
+          if-no-files-found: warn
+
+  sca:
+    name: SCA + IaC + sekrety (Trivy)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Skan zależności, Dockerfile i sekretów
+        run: ./scripts/scan.sh sca
+
+      - name: Wyniki Trivy -> GitHub Code Scanning
+        if: always() && hashFiles('reports/trivy.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: reports/trivy.sarif
+          category: trivy
+
+      - name: Archiwizacja raportów
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-sca
+          path: reports/
+          if-no-files-found: warn
+
+  dast:
+    name: DAST (OWASP ZAP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Budowa obrazu, uruchomienie aplikacji i skan ZAP
+        run: ./scripts/scan.sh dast
+
+      - name: Archiwizacja raportów
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-dast
+          path: reports/
+          if-no-files-found: warn
+
+  security-gate:
+    name: Security gate
+    needs: [sast, sca, dast]
+    # Uruchamiany zawsze: także gdy któryś skaner się wyłożył (brak raportu = blokada).
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Pobranie raportów skanerów
+        uses: actions/download-artifact@v8
+        with:
+          pattern: reports-*
+          path: reports
+          merge-multiple: true
+
+      - name: Ocena wyników według security/policy.json
+        run: python3 scripts/security_gate.py --reports reports --policy security/policy.json
+
+      - name: Podsumowanie przebiegu
+        if: always() && hashFiles('reports/summary.md') != ''
+        run: cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Komentarz z wynikiem w pull requeście
+        if: >-
+          always() && hashFiles('reports/summary.md') != '' &&
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
+            --body-file reports/summary.md --edit-last --create-if-none
+
+      - name: Zgłoszenie (issue) przy blokadzie na gałęzi main
+        if: failure() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Security gate: blokada na gałęzi main"
+          body=reports/summary.md
+          [ -s "$body" ] || { echo "Security gate nie wygenerował podsumowania – zob. $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /tmp/body.md; body=/tmp/body.md; }
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+            --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body-file "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$body"
+          fi
+
+      - name: Archiwizacja raportu zbiorczego
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: security-gate-summary
+          path: |
+            reports/summary.md
+            reports/summary.html
+            reports/summary.json
+          if-no-files-found: warn
+
+  deploy:
+    name: Publikacja obrazu (GHCR)
+    needs: [test, security-gate]
+    # Wykonywany wyłącznie dla main i tylko wtedy, gdy testy i security gate przeszły.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Budowa i publikacja obrazu
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -t "$image:$GITHUB_SHA" -t "$image:latest" .
+          docker push "$image:$GITHUB_SHA"
+          docker push "$image:latest"
+          echo "Opublikowano obraz \`$image:$GITHUB_SHA\` (security gate: przepuszczono)." >> "$GITHUB_STEP_SUMMARY"

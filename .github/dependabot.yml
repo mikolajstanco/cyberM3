@@ -1,0 +1,16 @@
+# Dependabot: automatyczne PR z aktualizacjami zależności – uzupełnia skan SCA.
+# Każdy taki PR przechodzi przez ten sam pipeline i security gate.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

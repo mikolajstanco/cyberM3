@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Diagnostyka sieci – Sklep DevSecOps{% endblock %}
+{% block content %}
+<h1>Diagnostyka sieci</h1>
+<form method="get" action="{{ url_for('ping') }}">
+  <label for="host">Adres IP hosta</label>
+  <input id="host" name="host" value="{{ host }}" placeholder="127.0.0.1">
+  <button type="submit">Ping</button>
+</form>
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+{% if output %}
+<h2>Wynik</h2>
+<pre>{{ output }}</pre>
+{% endif %}
+{% endblock %}

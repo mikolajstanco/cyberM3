@@ -1,0 +1,49 @@
+# Własne reguły Semgrep projektu – uzupełniają publiczne zestawy p/python,
+# p/flask i p/secrets o zasady specyficzne dla tej aplikacji.
+rules:
+  - id: sqlite-execute-formatted-sql
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Zapytanie SQL budowane z danych przez f-string, konkatenację lub formatowanie.
+      Użyj zapytania parametryzowanego, np. execute("... WHERE name LIKE ?", (wartosc,)).
+    metadata:
+      cwe: "CWE-89: SQL Injection"
+      owasp: "A03:2021 - Injection"
+      category: security
+    pattern-either:
+      - pattern: $DB.execute(f"...", ...)
+      - pattern: $DB.execute("..." + $X, ...)
+      - pattern: $DB.execute("..." % $X, ...)
+      - pattern: $DB.execute("...".format(...), ...)
+
+  - id: jinja-safe-filter
+    languages: [regex]
+    severity: ERROR
+    paths:
+      include:
+        - "*.html"
+    message: >-
+      Filtr |safe wyłącza automatyczne escapowanie Jinja2. Dane użytkownika
+      wyświetlone w ten sposób prowadzą do XSS. Usuń |safe lub oczyść dane.
+    metadata:
+      cwe: "CWE-79: Cross-site Scripting"
+      owasp: "A03:2021 - Injection"
+      category: security
+    pattern-regex: '\{\{[^}]*\|\s*safe\b[^}]*\}\}'
+
+  - id: flask-hardcoded-secret-key
+    languages: [python]
+    severity: ERROR
+    message: >-
+      SECRET_KEY zapisany w kodzie źródłowym. Klucz podpisuje ciasteczka sesji, a jego
+      ujawnienie (repozytorium, obraz) pozwala je fałszować. Wczytaj go ze zmiennej
+      środowiskowej lub menedżera sekretów.
+    metadata:
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+      owasp: "A07:2021 - Identification and Authentication Failures"
+      category: security
+    pattern-either:
+      - pattern: $APP.config["SECRET_KEY"] = "..."
+      - pattern: $APP.secret_key = "..."
+      - pattern: $APP.config.update(..., SECRET_KEY="...", ...)
