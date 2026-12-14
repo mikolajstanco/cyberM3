@@ -6,7 +6,8 @@
 
 Repozytorium: https://github.com/mikolajstanco/cyberM3. Zawiera:
 
-- **aplikację demonstracyjną** (Flask + SQLite, „Sklep DevSecOps”) w wersji poprawionej
+- **aplikację demonstracyjną** (Flask + SQLite): „Panel administratora sieci”, czyli wewnętrzny
+  panel działu IT z wyszukiwarką urządzeń w inwentarzu i diagnostyką sieci (`ping`). Jest w wersji poprawionej
   oraz łatkę `demo/vulnerable.patch`, która przywraca wersję z typowymi podatnościami OWASP Top 10,
 - **pipeline GitHub Actions** z testami, SAST (Semgrep, Bandit), SCA/IaC/sekretami (Trivy)
   i DAST (OWASP ZAP), zakończony **security gate** i publikacją obrazu,
@@ -14,7 +15,8 @@ Repozytorium: https://github.com/mikolajstanco/cyberM3. Zawiera:
 - **scenariusz pokazu reakcji** na wykryty problem (`scripts/demo.sh`, `docs/scenariusz-demo.md`).
 
 Wszystkie testy bezpieczeństwa działają wyłącznie na własnej aplikacji, uruchomionej
-w izolowanej sieci Dockera na maszynie CI lub lokalnie.
+w izolowanej sieci Dockera na maszynie CI lub lokalnie. Urządzenia w inwentarzu mają adresy
+z puli dokumentacyjnej 192.0.2.0/24 (RFC 5737), więc ping z panelu nie trafia w żadne prawdziwe urządzenie.
 
 ---
 
@@ -122,11 +124,12 @@ docker run --rm -v "$PWD:/src" -w /src python:3.12-slim sh -c "pip install -q -r
 ## 5. Pokaz reakcji na wykryty problem
 
 ```bash
-./scripts/demo.sh inject                 # gałąź demo/podatnosci z podatnym kodem
+./scripts/demo.sh inject                 # gałąź demo/podatnosci z podatnym kodem (inna nazwa: DEMO_BRANCH=...)
 git push -u origin demo/podatnosci
-gh pr create --base main --head demo/podatnosci --title "Nowa wersja wyszukiwarki" --body "Demo 16.1"
+# PR: https://github.com/mikolajstanco/cyberM3/compare/main...demo/podatnosci?expand=1
+#     (albo: gh pr create --base main --head demo/podatnosci --title "Nowa wersja wyszukiwarki")
 # ... pipeline: czerwony, komentarz w PR, merge zablokowany, deploy pominięty
-./scripts/demo.sh fix && git push        # poprawka -> pipeline zielony
+./scripts/demo.sh fix && git push        # poprawka -> pipeline zielony (dopiero po czerwonym wyniku!)
 ```
 
 Reakcja pipeline na wykryty problem:

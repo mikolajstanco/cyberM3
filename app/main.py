@@ -1,4 +1,7 @@
-"""Sklep DevSecOps – aplikacja demonstracyjna, cel skanów SAST i DAST.
+"""Panel administratora sieci – aplikacja demonstracyjna, cel skanów SAST i DAST.
+
+Wewnętrzny panel działu IT: wyszukiwarka urządzeń w inwentarzu (SQLite)
+i diagnostyka sieci (ping).
 
 Na gałęzi main jest wersja poprawiona. Wersję podatną tworzy łatka
 demo/vulnerable.patch (zob. scripts/demo.sh). Dzięki temu na jednym
@@ -24,13 +27,15 @@ DB_PATH = os.environ.get(
 PING_BIN = shutil.which("ping")
 MAX_QUERY_LEN = 100
 
-PRODUCTS = [
-    ("Klawiatura mechaniczna", 349.00),
-    ("Mysz bezprzewodowa", 129.99),
-    ("Monitor 27 cali", 1199.00),
-    ("Router Wi-Fi 6", 459.00),
-    ("Klucz sprzętowy FIDO2", 219.00),
-    ("Dysk SSD 1 TB", 389.00),
+# Adresy z puli dokumentacyjnej 192.0.2.0/24 (RFC 5737): nie należą do żadnych
+# prawdziwych urządzeń, więc ping z panelu (także podczas skanu DAST) nikogo nie dotyka.
+DEVICES = [
+    ("Serwer aplikacji (ten host)", "127.0.0.1"),
+    ("Router brzegowy", "192.0.2.1"),
+    ("Przełącznik rdzeniowy", "192.0.2.2"),
+    ("Serwer plików NAS", "192.0.2.20"),
+    ("Drukarka sieciowa – recepcja", "192.0.2.50"),
+    ("Kamera IP – wejście", "192.0.2.60"),
 ]
 
 app = Flask(__name__)
@@ -54,15 +59,15 @@ SECURITY_HEADERS = {
 
 
 def init_db(path: str = DB_PATH) -> None:
-    """Tworzy bazę SQLite z przykładowymi produktami (operacja idempotentna)."""
+    """Tworzy bazę SQLite z inwentarzem urządzeń (operacja idempotentna)."""
     with sqlite3.connect(path) as conn:
         conn.execute(
-            "CREATE TABLE IF NOT EXISTS products ("
-            "id INTEGER PRIMARY KEY, name TEXT NOT NULL, price REAL NOT NULL)"
+            "CREATE TABLE IF NOT EXISTS devices ("
+            "id INTEGER PRIMARY KEY, name TEXT NOT NULL, ip TEXT NOT NULL)"
         )
-        if conn.execute("SELECT COUNT(*) FROM products").fetchone()[0] == 0:
+        if conn.execute("SELECT COUNT(*) FROM devices").fetchone()[0] == 0:
             conn.executemany(
-                "INSERT INTO products (name, price) VALUES (?, ?)", PRODUCTS
+                "INSERT INTO devices (name, ip) VALUES (?, ?)", DEVICES
             )
 
 
@@ -103,7 +108,7 @@ def search():
     rows = (
         get_db()
         .execute(
-            "SELECT name, price FROM products WHERE name LIKE ? ORDER BY name",
+            "SELECT name, ip FROM devices WHERE name LIKE ? ORDER BY name",
             (f"%{q}%",),
         )
         .fetchall()

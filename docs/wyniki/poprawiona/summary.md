@@ -12,7 +12,7 @@
 
 | Ważność | Narzędzie | Reguła | Lokalizacja | Opis |
 |---|---|---|---|---|
-| 🔵 INFO | OWASP ZAP (DAST) | `10031` | `GET /search [q]` | User Controllable HTML Element Attribute (Potential XSS) |
+| 🔵 INFO | OWASP ZAP (DAST) | `10031` | `GET /search [q] (+1)` | User Controllable HTML Element Attribute (Potential XSS) |
 | 🔵 INFO | OWASP ZAP (DAST) | `10049` | `GET / (+4)` | Non-Storable Content |
 | 🔵 INFO | OWASP ZAP (DAST) | `10049` | `GET /static/style.css` | Storable but Non-Cacheable Content |
 
