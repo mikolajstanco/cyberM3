@@ -8,7 +8,7 @@
   <button type="submit">Szukaj</button>
 </form>
 {% if q %}
-<p class="query">Wyniki wyszukiwania dla: <em>{{ q }}</em></p>
+<p class="query">Wyniki wyszukiwania dla: <em>{{ q|safe }}</em></p>
 {% endif %}
 {% if error %}
 <pre class="error">{{ error }}</pre>
